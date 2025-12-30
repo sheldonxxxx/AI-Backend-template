@@ -1,0 +1,126 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Large media files (should not be in build context)
+*.mp3
+*.flac
+*.wav
+*.m4a
+*.aac
+*.ogg
+
+# Large models (download at runtime)
+models/
+*.pt
+*.pth
+*.ckpt
+
+# Docker files (to avoid recursion)
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Documentation builds
+docs/_build/
+
+# Test files
+tests/
+test_*
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+Jenkinsfile
+
+# Environment files (should be set via docker environment or volumes)
+.env
+.env.local
+.env.production
+
+# Outputs (should be mounted as volumes)
+output/
+
+# Cache files
+.cache/
+.coverage
+.tox/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# PyCharm
+.idea/
+
+# VSCode
+.vscode/
+
+# Coverage reports
+htmlcov/
+coverage.xml
+*.cover
+.coverage
+
+# Node.js (if any)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Web assets
+static/
+media/
+uploads/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Lock files (keep uv.lock for reproducibility)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

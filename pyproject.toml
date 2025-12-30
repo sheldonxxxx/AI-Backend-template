@@ -1,0 +1,31 @@
+[project]
+name = "ai-backend"
+version = "1.0"
+description = "Unified AI Backend"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "jinja2>=3.1.6",
+    "logfire>=4.11.0",
+    "pathvalidate>=3.3.1",
+    "pydantic>=2.0.0",
+    "pydantic-ai>=1.0.15",
+    "python-dotenv>=1.1.1",
+    "requests>=2.32.5",
+    "tqdm>=4.67.1",
+    "fastapi>=0.124.4",
+    "uvicorn>=0.38.0",
+    "slowapi>=0.1.9",
+    "python-multipart>=0.0.20",
+    "sqlmodel>=0.0.27",
+    "psycopg2-binary>=2.9.9",
+    "alembic>=1.17.2",
+    "celery[redis]>=5.3.0",
+    "redis>=7.0.0",
+    "gevent>=24.0.0",
+    "flower>=2.0.0",
+]
+
+[project.optional-dependencies]
+# deps used on dev machine / worker / CLI, but NOT on API server
+local = []

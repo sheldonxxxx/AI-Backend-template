@@ -1,0 +1,116 @@
+
+services:
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 10s
+      retries: 3
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: music_lyrics
+      POSTGRES_USER: api_user
+      POSTGRES_PASSWORD: api_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U api_user -d music_lyrics"]
+      timeout: 20s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_api_worker:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: celery -A api.celery_app worker -Q api_queue --pool=gevent --concurrency=100 --loglevel=info
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_transcription_worker:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: uv run celery -A api.celery_app worker -Q transcription_queue --loglevel=info --concurrency=2
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - TRANSCRIBE_DEVICE=cpu  # Can be overridden for different hardware
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_local_worker:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    command: celery -A api.celery_app worker -Q local_queue --loglevel=info --concurrency=1
+    env_file:
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  flower:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: celery -A api.celery_app flower
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
