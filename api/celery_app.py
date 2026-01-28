@@ -1,7 +1,7 @@
 """
 Celery application configuration for async task processing.
 
-This module configures Celery for distributed task processing in the AI Agent Backend Template.
+This module configures Celery for distributed task processing in the Music Lyrics Processing Pipeline.
 For comprehensive documentation, see: docs/modules/async_api.md
 
 Key Features:
@@ -16,23 +16,20 @@ Dependencies:
 - utils/logging_config (pipeline logging)
 """
 
-# Monkey patch for gevent compatibility (must be done at the very beginning)
-# from gevent import monkey
-# monkey.patch_all(thread=False, select=False)
-
 import os
+import logging
 from celery import Celery
-from utils.logging_config import get_logger
+from utils.logging_config import setup_logging
 
 import dotenv
 dotenv.load_dotenv(".env")
 
 # Get logger for this module
-logger = get_logger(__name__)
+logger = setup_logging(level=logging.INFO, enable_logfire=True)
 
 # Celery configuration
 celery_app = Celery(
-    'ai_agent_backend_template',
+    'music_lyrics_api',
     broker=os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0'),
     backend=os.getenv('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0'),
     include=['api.tasks']  # Include task modules
@@ -49,17 +46,14 @@ celery_app.conf.update(
 
     # Worker settings - Gevent pool for I/O-bound tasks
     worker_concurrency=10,  # Higher concurrency for I/O tasks
-    worker_prefetch_multiplier=1,  # Process one task at a time
+    worker_prefetch_multiplier=4,  # Process one task at a time
     task_acks_late=True,  # Acknowledge tasks after completion
-    worker_max_tasks_per_child=1000,  # Restart worker after more tasks (gevent is more stable)
     worker_pool_restarts=True,  # Restart pool on failures
 
     # Timeout settings (30 minutes for AI tasks)
     task_time_limit=1800,  # Hard limit
     task_soft_time_limit=1500,  # Soft limit
     
-    task_ignore_result=True,
-
     # Result backend settings
     result_expires=3600,  # Results expire after 1 hour
     result_cache_max=10000,  # Max cached results
